@@ -1,0 +1,9 @@
+# Build outputs & local signing secrets (NEVER commit!)
+build/
+termkeys.jks
+.keystore_pass
+*.jks
+*.keystore
+*.idsig
+*.log
+TermKeys.apk

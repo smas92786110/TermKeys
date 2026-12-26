@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TermKeys</string>
+    <string name="ime_name">TermKeys (Termux Keyboard)</string>
+    <string name="subtype_en_us">English (Terminal QWERTY)</string>
+</resources>
