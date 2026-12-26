@@ -10,6 +10,7 @@ public final class KeyboardPrefs {
     public static final String PREFS_NAME = "termkeys_prefs";
 
     public static final String KEY_THEME = "theme";
+    public static final String KEY_TOP_ROW_MODE = "top_row_mode";
     public static final String KEY_HEIGHT_PCT = "height_pct";
     public static final String KEY_NUMBER_ROW = "number_row";
     public static final String KEY_MACRO_BAR = "macro_bar";
@@ -40,6 +41,18 @@ public final class KeyboardPrefs {
 
     public void setThemeId(String id) {
         prefs.edit().putString(KEY_THEME, id).apply();
+    }
+
+    public static final String TOP_ROW_DEV = "dev_symbols";
+    public static final String TOP_ROW_ACTIONS = "quick_actions";
+    public static final String TOP_ROW_CLASSIC = "classic_term";
+
+    public String getTopRowMode() {
+        return prefs.getString(KEY_TOP_ROW_MODE, TOP_ROW_DEV);
+    }
+
+    public void setTopRowMode(String mode) {
+        prefs.edit().putString(KEY_TOP_ROW_MODE, mode).apply();
     }
 
     public int getHeightPercent() {

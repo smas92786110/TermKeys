@@ -5,7 +5,10 @@ A fast, zero-bloat, Termux-friendly Android keyboard (IME) built purely with the
 ## Features
 
 - **Terminal-first input**: Zero autocorrect or composing text interference. Commits raw characters directly and dispatches hardware `KeyEvent`s (`CTRL`, `ALT`, `SHIFT`, `ESC`, `TAB`, arrows, `HOME`, `END`, `PGUP`, `PGDN`, `INS`, `DEL`, `F1`–`F12`) for Termux, Vim/Neovim, tmux, bash/zsh, and SSH.
-- **Persistent Terminal Control Strip**: `ESC`, `TAB`, `CTRL`, `ALT`, `← ↓ ↑ →`, `FN` always visible at the top—with swipe-up actions for `^C`, `Shift+Tab`, `^D`, `^Z`, `HOME`, `PGDN`, `PGUP`, `END`, and Clipboard `PASTE`.
+- **Customizable Top Utility Strip** (avoids duplicating Termux's built-in `ESC`/`TAB`/`CTRL`/`ALT`/arrow bar):
+  - **Shell & Code (default)**: `~ _ $ " ( [ { 📋 FN` (swipe up for `` ` = # ' ) ] } ^C ⚡ ``).
+  - **Quick Actions**: `^C ^D ^L ^R ^A ~/ && 📋 FN` (swipe up for `^\ ^Z ^U ^W ^E ../ || 🌐 ⚡`).
+  - **Classic Terminal**: `ESC TAB CTRL ALT ← ↓ ↑ → FN` (if you hide Termux's extra-keys bar).
 - **Multi-touch & Gestures**:
   - **Hold-to-chord**: Hold `CTRL`, `ALT`, or `SHIFT` with one thumb while tapping any key with the other.
   - **Sticky & Lock modifiers**: Single-tap for one-shot sticky, double-tap (or long-press `SHIFT`) to lock.

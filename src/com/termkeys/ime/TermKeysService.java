@@ -74,11 +74,28 @@ public final class TermKeysService extends InputMethodService
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        if (rootContainer != null) {
+            rootContainer.setVisibility(View.VISIBLE);
+        }
         if (keyboardView != null) {
+            keyboardView.setVisibility(View.VISIBLE);
             keyboardView.reloadPreferences();
             keyboardView.resetTransientState();
+            keyboardView.ensureLayout();
         }
         applyWindowColors();
+    }
+
+    @Override
+    public void onWindowShown() {
+        super.onWindowShown();
+        if (rootContainer != null) {
+            rootContainer.setVisibility(View.VISIBLE);
+        }
+        if (keyboardView != null) {
+            keyboardView.setVisibility(View.VISIBLE);
+            keyboardView.ensureLayout();
+        }
     }
 
     @Override

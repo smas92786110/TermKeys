@@ -129,6 +129,20 @@ public final class TermKeyboardView extends View {
     public void reloadPreferences() {
         this.theme = KeyboardTheme.byId(prefs.getThemeId());
         rebuildRows();
+        if (getWidth() > 0 && getHeight() > 0) {
+            layoutKeys(getWidth(), getHeight());
+        }
+        requestLayout();
+        invalidate();
+    }
+
+    public void ensureLayout() {
+        if (rows.isEmpty()) {
+            rebuildRows();
+        }
+        if (getWidth() > 0 && getHeight() > 0) {
+            layoutKeys(getWidth(), getHeight());
+        }
         requestLayout();
         invalidate();
     }
@@ -153,6 +167,9 @@ public final class TermKeyboardView extends View {
     public void toggleMacroBar() {
         prefs.setMacroBarEnabled(!prefs.isMacroBarEnabled());
         rebuildRows();
+        if (getWidth() > 0 && getHeight() > 0) {
+            layoutKeys(getWidth(), getHeight());
+        }
         requestLayout();
         invalidate();
     }
@@ -176,6 +193,7 @@ public final class TermKeyboardView extends View {
     private void rebuildRows() {
         rows = KeyboardLayouts.buildLayout(
                 currentLayer,
+                prefs.getTopRowMode(),
                 prefs.isNumberRowEnabled(),
                 prefs.isMacroBarEnabled(),
                 prefs.getMacrosList()
@@ -215,6 +233,22 @@ public final class TermKeyboardView extends View {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         layoutKeys(w, h);
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        layoutKeys(right - left, bottom - top);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (getWidth() > 0 && getHeight() > 0) {
+            layoutKeys(getWidth(), getHeight());
+        }
+        requestLayout();
+        invalidate();
     }
 
     private void layoutKeys(int width, int height) {
@@ -638,6 +672,16 @@ public final class TermKeyboardView extends View {
         super.onDraw(canvas);
         int w = getWidth();
         int h = getHeight();
+        if (w <= 0 || h <= 0) return;
+
+        // Defensive guard: if rows were rebuilt without a size change, compute bounds immediately
+        if (rows.isEmpty()) {
+            rebuildRows();
+        }
+        if (!rows.isEmpty() && !rows.get(0).keys.isEmpty()
+                && rows.get(0).keys.get(0).bounds.isEmpty()) {
+            layoutKeys(w, h);
+        }
 
         // Main background
         bgPaint.setColor(theme.background);

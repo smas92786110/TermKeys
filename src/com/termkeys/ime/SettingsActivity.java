@@ -35,6 +35,7 @@ public final class SettingsActivity extends Activity {
     private TextView statusBadge;
     private TextView keyEventLog;
     private LinearLayout themeRow;
+    private LinearLayout topRowStyleRow;
     private EditText macroEditor;
     private float density;
 
@@ -79,6 +80,7 @@ public final class SettingsActivity extends Activity {
         buildSetupCard(root);
         buildTestScratchpadCard(root);
         buildThemeCard(root);
+        buildTopRowStyleCard(root);
         buildSlidersCard(root);
         buildTogglesCard(root);
         buildMacrosCard(root);
@@ -247,6 +249,63 @@ public final class SettingsActivity extends Activity {
         }
     }
 
+    private void buildTopRowStyleCard(LinearLayout parent) {
+        LinearLayout card = makeCard(parent, "TOP ROW KEYS");
+
+        TextView desc = new TextView(this);
+        desc.setText("Avoids duplicating Termux's built-in ESC/TAB/CTRL/ALT/arrow bar");
+        desc.setTextSize(11.5f);
+        desc.setTextColor(0xFF7E89B0);
+        desc.setPadding(0, 0, 0, dp(8));
+        card.addView(desc);
+
+        HorizontalScrollView hsv = new HorizontalScrollView(this);
+        hsv.setHorizontalScrollBarEnabled(false);
+        topRowStyleRow = new LinearLayout(this);
+        topRowStyleRow.setOrientation(LinearLayout.HORIZONTAL);
+        hsv.addView(topRowStyleRow);
+        card.addView(hsv);
+
+        refreshTopRowButtons();
+    }
+
+    private void refreshTopRowButtons() {
+        topRowStyleRow.removeAllViews();
+        String current = prefs.getTopRowMode();
+        String[][] modes = new String[][]{
+                {KeyboardPrefs.TOP_ROW_DEV, "Shell & Code (~ _ $ \" ( [ { 📋 FN)"},
+                {KeyboardPrefs.TOP_ROW_ACTIONS, "Quick Actions (^C ^D ^L ^R ^A ~/ && 📋 FN)"},
+                {KeyboardPrefs.TOP_ROW_CLASSIC, "Classic (ESC TAB CTRL ALT ←↓↑→ FN)"}
+        };
+        for (final String[] m : modes) {
+            boolean selected = m[0].equals(current);
+            Button btn = new Button(this);
+            btn.setText(m[1]);
+            btn.setAllCaps(false);
+            btn.setTextSize(12f);
+            btn.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+            btn.setTextColor(selected ? 0xFF10131C : 0xFFE2E8F8);
+            btn.setBackground(makeRoundedBg(
+                    selected ? 0xFF7AA2F7 : 0xFF24283B,
+                    selected ? 0xFF7AA2F7 : 0xFF343B58,
+                    8,
+                    dp(1)));
+            btn.setPadding(dp(12), dp(8), dp(12), dp(8));
+            btn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    prefs.setTopRowMode(m[0]);
+                    refreshTopRowButtons();
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = dp(8);
+            topRowStyleRow.addView(btn, lp);
+        }
+    }
+
     private void buildSlidersCard(LinearLayout parent) {
         LinearLayout card = makeCard(parent, "SIZING & HAPTICS");
 
@@ -397,11 +456,11 @@ public final class SettingsActivity extends Activity {
         LinearLayout card = makeCard(parent, "GESTURES & SHORTCUTS");
         TextView tips = new TextView(this);
         tips.setText(
-                "• Multi-touch chord: Hold CTRL / ALT / SHIFT while tapping any key\n"
+                "• Top row default: ~ _ $ \" ( [ { 📋 FN  (↑ ` = # ' ) ] } ^C ⚡)\n"
+                + "• Change Top Row style above (Shell & Code / Quick Actions / Classic)\n"
+                + "• Multi-touch chord: Hold CTRL / ALT / SHIFT while tapping any key\n"
                 + "• Tap modifier once = Sticky (1 key)  |  Double-tap = LOCKED\n"
                 + "• Swipe UP (or hold) any key for its top-right secondary symbol\n"
-                + "• Swipe UP on ESC = ^C  |  CTRL = ^D  |  ALT = ^Z  |  FN = Paste\n"
-                + "• Swipe UP on Arrows = HOME / END / PGUP / PGDN\n"
                 + "• Slide finger on SPACEBAR to move cursor left / right\n"
                 + "• Swipe LEFT on ⌫ to delete previous word (^W)\n"
                 + "• Swipe UP on SYM / ABC (or tap 🌐 in FN) to switch keyboards"

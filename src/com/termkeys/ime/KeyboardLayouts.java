@@ -28,15 +28,16 @@ public final class KeyboardLayouts {
     private static final int ALT = KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
     private static final int SHIFT = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
 
-    public static List<Row> buildLayout(Layer layer, boolean showNumberRow, boolean showMacroBar, List<String> macros) {
+    public static List<Row> buildLayout(Layer layer, String topRowMode,
+                                        boolean showNumberRow, boolean showMacroBar, List<String> macros) {
         List<Row> rows = new ArrayList<>();
 
         if (showMacroBar && macros != null && !macros.isEmpty()) {
             rows.add(buildMacroRow(macros));
         }
 
-        // Row 0: Persistent Termux control strip
-        rows.add(buildTerminalStrip(layer));
+        // Row 0: Customizable top utility strip (defaults to non-redundant Shell & Code keys)
+        rows.add(buildTopStrip(layer, topRowMode));
 
         switch (layer) {
             case ABC:
@@ -63,7 +64,94 @@ public final class KeyboardLayouts {
         return new Row(keys, 0.72f, true);
     }
 
-    private static Row buildTerminalStrip(Layer currentLayer) {
+    private static Row buildTopStrip(Layer currentLayer, String topRowMode) {
+        if (KeyboardPrefs.TOP_ROW_CLASSIC.equals(topRowMode)) {
+            return buildClassicTerminalStrip(currentLayer);
+        }
+        if (KeyboardPrefs.TOP_ROW_ACTIONS.equals(topRowMode)) {
+            return buildQuickActionsStrip(currentLayer);
+        }
+        return buildDevSymbolsStrip(currentLayer);
+    }
+
+    /**
+     * Default top row: high-frequency shell & programming symbols + Paste + FN,
+     * intentionally avoiding keys already provided by Termux's own extra-keys bar.
+     */
+    private static Row buildDevSymbolsStrip(Layer currentLayer) {
+        List<KeySpec> r = new ArrayList<>();
+        r.add(KeySpec.specialCharKey("~", "`", 1.0f));
+        r.add(KeySpec.specialCharKey("_", "=", 1.0f));
+        r.add(KeySpec.specialCharKey("$", "#", 1.0f));
+        r.add(KeySpec.specialCharKey("\"", "'", 1.0f));
+        r.add(KeySpec.specialCharKey("(", ")", 1.0f));
+        r.add(KeySpec.specialCharKey("[", "]", 1.0f));
+        r.add(KeySpec.specialCharKey("{", "}", 1.0f));
+        r.add(new KeySpec("📋", "^C",
+                KeySpec.Action.special(KeySpec.ActionType.PASTE),
+                KeySpec.Action.key(KeyEvent.KEYCODE_C, CTRL),
+                1.05f, false, true, false, false));
+
+        KeySpec.Action fnPrimary = currentLayer == Layer.FN
+                ? KeySpec.Action.special(KeySpec.ActionType.LAYER_ABC)
+                : KeySpec.Action.special(KeySpec.ActionType.LAYER_FN);
+        String fnLabel = currentLayer == Layer.FN ? "ABC" : "FN";
+        r.add(new KeySpec(fnLabel, "⚡",
+                fnPrimary,
+                KeySpec.Action.special(KeySpec.ActionType.TOGGLE_MACROS),
+                1.10f, false, true, false, false));
+
+        return new Row(r, 0.80f, true);
+    }
+
+    /**
+     * Alternate top row: 1-tap shell shortcuts & path helpers.
+     */
+    private static Row buildQuickActionsStrip(Layer currentLayer) {
+        List<KeySpec> r = new ArrayList<>();
+        r.add(new KeySpec("^C", "^\\",
+                KeySpec.Action.key(KeyEvent.KEYCODE_C, CTRL),
+                KeySpec.Action.key(KeyEvent.KEYCODE_BACKSLASH, CTRL),
+                1.0f, false, true, false, false));
+        r.add(new KeySpec("^D", "^Z",
+                KeySpec.Action.key(KeyEvent.KEYCODE_D, CTRL),
+                KeySpec.Action.key(KeyEvent.KEYCODE_Z, CTRL),
+                1.0f, false, true, false, false));
+        r.add(new KeySpec("^L", "^U",
+                KeySpec.Action.key(KeyEvent.KEYCODE_L, CTRL),
+                KeySpec.Action.key(KeyEvent.KEYCODE_U, CTRL),
+                1.0f, false, true, false, false));
+        r.add(new KeySpec("^R", "^W",
+                KeySpec.Action.key(KeyEvent.KEYCODE_R, CTRL),
+                KeySpec.Action.key(KeyEvent.KEYCODE_W, CTRL),
+                1.0f, false, true, false, false));
+        r.add(new KeySpec("^A", "^E",
+                KeySpec.Action.key(KeyEvent.KEYCODE_A, CTRL),
+                KeySpec.Action.key(KeyEvent.KEYCODE_E, CTRL),
+                1.0f, false, true, false, false));
+        r.add(KeySpec.specialCharKey("~/", "../", 1.05f));
+        r.add(KeySpec.specialCharKey("&&", "||", 1.05f));
+        r.add(new KeySpec("📋", "🌐",
+                KeySpec.Action.special(KeySpec.ActionType.PASTE),
+                KeySpec.Action.special(KeySpec.ActionType.SWITCH_IME),
+                1.05f, false, true, false, false));
+
+        KeySpec.Action fnPrimary = currentLayer == Layer.FN
+                ? KeySpec.Action.special(KeySpec.ActionType.LAYER_ABC)
+                : KeySpec.Action.special(KeySpec.ActionType.LAYER_FN);
+        String fnLabel = currentLayer == Layer.FN ? "ABC" : "FN";
+        r.add(new KeySpec(fnLabel, "⚡",
+                fnPrimary,
+                KeySpec.Action.special(KeySpec.ActionType.TOGGLE_MACROS),
+                1.10f, false, true, false, false));
+
+        return new Row(r, 0.80f, true);
+    }
+
+    /**
+     * Classic terminal strip (for users who disable Termux's built-in extra keys bar).
+     */
+    private static Row buildClassicTerminalStrip(Layer currentLayer) {
         List<KeySpec> r = new ArrayList<>();
         r.add(KeySpec.keyCodeKey("ESC", KeyEvent.KEYCODE_ESCAPE, "^C",
                 KeySpec.Action.key(KeyEvent.KEYCODE_C, CTRL), 1.05f, false, true));
@@ -277,21 +365,28 @@ public final class KeyboardLayouts {
         r3.add(KeySpec.comboKey("^W", KeyEvent.KEYCODE_W, CTRL, 1.0f));
         rows.add(new Row(r3, 0.98f, false));
 
-        // Row 4: More terminal combos + Paste + Macro Bar toggle + Backspace
+        // Row 4: Modifiers (ESC/TAB/CTRL/ALT accessible here too) + Paste + Macro Bar + Backspace
         List<KeySpec> r4 = new ArrayList<>();
         r4.add(new KeySpec("SYM", null,
                 KeySpec.Action.special(KeySpec.ActionType.LAYER_SYM),
-                null, 1.25f, false, true, false, false));
-        r4.add(KeySpec.comboKey("^B", KeyEvent.KEYCODE_B, CTRL, 0.95f));
-        r4.add(KeySpec.comboKey("^U", KeyEvent.KEYCODE_U, CTRL, 0.95f));
-        r4.add(KeySpec.comboKey("A-b", KeyEvent.KEYCODE_B, ALT, 1.0f));
-        r4.add(KeySpec.comboKey("A-f", KeyEvent.KEYCODE_F, ALT, 1.0f));
+                null, 1.15f, false, true, false, false));
+        r4.add(KeySpec.keyCodeKey("ESC", KeyEvent.KEYCODE_ESCAPE, null, null, 1.0f, false, true));
+        r4.add(KeySpec.keyCodeKey("TAB", KeyEvent.KEYCODE_TAB, "S-T",
+                KeySpec.Action.key(KeyEvent.KEYCODE_TAB, SHIFT), 1.0f, false, true));
+        r4.add(new KeySpec("CTRL", "^B",
+                KeySpec.Action.special(KeySpec.ActionType.MOD_CTRL),
+                KeySpec.Action.key(KeyEvent.KEYCODE_B, CTRL),
+                1.10f, false, true, false, false));
+        r4.add(new KeySpec("ALT", "A-f",
+                KeySpec.Action.special(KeySpec.ActionType.MOD_ALT),
+                KeySpec.Action.key(KeyEvent.KEYCODE_F, ALT),
+                1.0f, false, true, false, false));
         r4.add(new KeySpec("PASTE", null,
                 KeySpec.Action.special(KeySpec.ActionType.PASTE),
-                null, 1.45f, false, true, false, false));
+                null, 1.30f, false, true, false, false));
         r4.add(new KeySpec("⚡BAR", null,
                 KeySpec.Action.special(KeySpec.ActionType.TOGGLE_MACROS),
-                null, 1.25f, false, true, false, false));
+                null, 1.20f, false, true, false, false));
         r4.add(new KeySpec("⌫", "DEL",
                 KeySpec.Action.special(KeySpec.ActionType.BACKSPACE),
                 KeySpec.Action.key(KeyEvent.KEYCODE_FORWARD_DEL),
